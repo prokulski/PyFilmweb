@@ -14,7 +14,7 @@ await client.persons.get_role_ratings(person_id: int, profession: Profession | s
 
 **Endpoint:** `GET /person/{person_id}/roles/{profession}/ratings`
 
-Zwraca listę `PersonRoleRating` — świetny skrót do policzenia średniej lub znalezienia najlepiej ocenianego filmu reżysera/aktora bez N+1 wywołań `films.get_rating`.
+Zwraca listę `PersonRoleRating` — szybki sposób na oceny filmografii bez N+1 wywołań `films.get_rating`.
 
 ## Parametry
 

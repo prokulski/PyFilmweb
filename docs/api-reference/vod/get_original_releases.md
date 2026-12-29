@@ -14,7 +14,7 @@ await client.vod.get_original_releases(item_type: VodItemType | str = VodItemTyp
 
 **Endpoint:** `GET /vod/originals/releases?type=...&country=...&from=...&until=...`
 
-Parametr `item_type` przyjmuje `VodItemType.FILM` lub `VodItemType.SERIAL` (lub string).
+Parametr `item_type` przyjmuje `VodItemType.FILM` lub `VodItemType.SERIAL`.
 
 ## Parametry
 

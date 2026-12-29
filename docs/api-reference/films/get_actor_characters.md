@@ -6,15 +6,15 @@ Nazwy postaci powiązane z ID ról aktorskich.
 
 ```python
 # sync
-client.films.get_actor_characters(film_id: int) -> list[dict[str, Any]]
+client.films.get_actor_characters(film_id: int) -> list[ActorCharacters]
 
 # async
-await client.films.get_actor_characters(film_id: int) -> list[dict[str, Any]]
+await client.films.get_actor_characters(film_id: int) -> list[ActorCharacters]
 ```
 
 **Endpoint:** `GET /film/{film_id}/role/actors/characters`
 
-Zwraca listę surowych słowników z kluczem `role` (odpowiada `FilmRole.id`) i zagnieżdżonymi nazwami postaci w `roleCharacters[*].names[*].name`.
+Zwraca listę `ActorCharacters` z polem `role` (odpowiada `FilmRole.id`) oraz właściwością `character_names`.
 
 ## Parametry
 
@@ -24,7 +24,18 @@ Zwraca listę surowych słowników z kluczem `role` (odpowiada `FilmRole.id`) i 
 
 ## Zwracana wartość
 
-Typ: `list[dict[str, Any]]`
+Typ: `list[ActorCharacters]` — pełna dokumentacja modeli: [`ActorCharacters`](../models/film.md#actorcharacters), [`RoleCharacter`](../models/film.md#rolecharacter), [`CharacterName`](../models/film.md#charactername).
+
+### Pola `ActorCharacters`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `role` | `int` | auto (camelCase) | *wymagane* |
+| `role_characters` | `list[RoleCharacter]` | `roleCharacters` | `list()` |
+
+**Właściwości i metody pochodne:**
+
+- `character_names` — `list[str]` (`@property`) — spłaszczona lista nazw postaci.
 
 ## Przykład
 
@@ -32,12 +43,9 @@ Typ: `list[dict[str, Any]]`
 from pyfilmweb import FilmwebClient, Profession
 
 with FilmwebClient() as client:
-    characters = client.films.get_actor_characters(1211)
     char_by_role = {
-        c["role"]: " / ".join(
-            n["name"] for rc in c.get("roleCharacters", []) for n in rc.get("names", [])
-        )
-        for c in characters
+        c.role: " / ".join(c.character_names)
+        for c in client.films.get_actor_characters(1211)
     }
     for role in client.films.get_roles(1211, Profession.ACTORS)[:5]:
         print(client.persons.get_info(role.person).name, "->", char_by_role.get(role.id, "-"))

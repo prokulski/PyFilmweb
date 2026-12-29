@@ -1,19 +1,29 @@
 """Serwis domenowy filmów, seriali, ocen i odkrywania."""
 
-from typing import Any
+from datetime import date
 
 from ..config import Profession
 from ..models.film import (
+    ActorCharacters,
     BoxOffice,
+    CinemaPremiereDay,
     CriticsRating,
+    Festival,
     FilmCounters,
+    FilmCuriosity,
     FilmDates,
     FilmDescription,
     FilmInfo,
+    FilmPhoto,
+    FilmPreview,
     FilmRating,
     FilmRole,
+    FilmVideo,
     ForumTopic,
     MostAnticipatedFilm,
+    SerialSeason,
+    TopRole,
+    WebVideoSource,
 )
 from ..models.search import Genre
 from ..parsers.forum import build_forum_path, build_forum_path_from_info, parse_forum_topics
@@ -30,8 +40,8 @@ class FilmsService:
     def get_info(self, film_id: int) -> FilmInfo:
         return as_model(FilmInfo, self._t.get_json(f"/title/{film_id}/info"))
 
-    def get_preview(self, film_id: int) -> dict[str, Any]:
-        return self._t.get_json(f"/film/{film_id}/preview") or {}
+    def get_preview(self, film_id: int) -> FilmPreview:
+        return as_model(FilmPreview, self._t.get_json(f"/film/{film_id}/preview") or {})
 
     def get_description(self, film_id: int) -> FilmDescription | None:
         return as_optional_model(FilmDescription, self._t.get_json(f"/film/{film_id}/description"))
@@ -67,26 +77,27 @@ class FilmsService:
         prof = enum_value(profession)
         return as_model_list(FilmRole, self._t.get_json(f"/film/{film_id}/roles/{prof}"))
 
-    def get_actor_characters(self, film_id: int) -> list[dict[str, Any]]:
-        return self._t.get_json(f"/film/{film_id}/role/actors/characters") or []
+    def get_actor_characters(self, film_id: int) -> list[ActorCharacters]:
+        data = self._t.get_json(f"/film/{film_id}/role/actors/characters")
+        return as_model_list(ActorCharacters, data)
 
-    def get_top_roles(self, film_id: int) -> list[dict[str, Any]]:
-        return self._t.get_json(f"/film/{film_id}/top-roles") or []
+    def get_top_roles(self, film_id: int) -> list[TopRole]:
+        return as_model_list(TopRole, self._t.get_json(f"/film/{film_id}/top-roles"))
 
     def get_box_office(self, film_id: int) -> BoxOffice | None:
         return as_optional_model(BoxOffice, self._t.get_json(f"/film/{film_id}/box-office"))
 
-    def get_videos(self, film_id: int) -> list[dict[str, Any]]:
-        return self._t.get_json(f"/film/{film_id}/videos") or []
+    def get_videos(self, film_id: int) -> list[FilmVideo]:
+        return as_model_list(FilmVideo, self._t.get_json(f"/film/{film_id}/videos"))
 
-    def get_web_video_sources(self, video_id: int) -> list[dict[str, Any]]:
-        return self._t.get_json(f"/webVideo/{video_id}/sources") or []
+    def get_web_video_sources(self, video_id: int) -> list[WebVideoSource]:
+        return as_model_list(WebVideoSource, self._t.get_json(f"/webVideo/{video_id}/sources"))
 
-    def get_photos(self, film_id: int) -> list[dict[str, Any]]:
-        return self._t.get_json(f"/film/{film_id}/photos") or []
+    def get_photos(self, film_id: int) -> list[FilmPhoto]:
+        return as_model_list(FilmPhoto, self._t.get_json(f"/film/{film_id}/photos"))
 
-    def get_curiosities(self, film_id: int) -> list[dict[str, Any]]:
-        return self._t.get_json(f"/film/{film_id}/curiosities") or []
+    def get_curiosities(self, film_id: int) -> list[FilmCuriosity]:
+        return as_model_list(FilmCuriosity, self._t.get_json(f"/film/{film_id}/curiosities"))
 
     def get_forum_topics(self, film_path_or_id: str | int) -> list[ForumTopic]:
         if isinstance(film_path_or_id, int) and not isinstance(film_path_or_id, bool):
@@ -97,8 +108,8 @@ class FilmsService:
         html_content = self._t.get_html(url_path)
         return parse_forum_topics(html_content, base_web_url=self._t.config.base_web_url)
 
-    def get_serial_seasons(self, serial_id: int) -> list[dict[str, Any]]:
-        return self._t.get_json(f"/serial/{serial_id}/seasons") or []
+    def get_serial_seasons(self, serial_id: int) -> list[SerialSeason]:
+        return as_model_list(SerialSeason, self._t.get_json(f"/serial/{serial_id}/seasons"))
 
     def get_serial_season_rating(self, serial_id: int, season_number: int = 1) -> FilmRating:
         data = self._t.get_json(f"/serial/{serial_id}/season/{season_number}/rating")
@@ -106,11 +117,15 @@ class FilmsService:
             return FilmRating(id=serial_id)
         return as_model(FilmRating, data)
 
-    def get_festivals(self) -> list[dict[str, Any]]:
-        return self._t.get_json("/awards/festivals") or []
+    def get_festivals(self) -> list[Festival]:
+        return as_model_list(Festival, self._t.get_json("/awards/festivals"))
 
-    def get_cinema_premieres(self) -> dict[str, list[int]]:
-        return self._t.get_json("/film/premieres/cinema") or {}
+    def get_cinema_premieres(self) -> list[CinemaPremiereDay]:
+        raw = self._t.get_json("/film/premieres/cinema") or {}
+        return [
+            CinemaPremiereDay(premiere_date=date.fromisoformat(day), film_ids=list(ids))
+            for day, ids in sorted(raw.items())
+        ]
 
     def get_popular_in_cinema(self) -> list[int]:
         return list(self._t.get_json("/film/popular/in-cinema") or [])
@@ -132,8 +147,8 @@ class AsyncFilmsService:
     async def get_info(self, film_id: int) -> FilmInfo:
         return as_model(FilmInfo, await self._t.get_json(f"/title/{film_id}/info"))
 
-    async def get_preview(self, film_id: int) -> dict[str, Any]:
-        return await self._t.get_json(f"/film/{film_id}/preview") or {}
+    async def get_preview(self, film_id: int) -> FilmPreview:
+        return as_model(FilmPreview, await self._t.get_json(f"/film/{film_id}/preview") or {})
 
     async def get_description(self, film_id: int) -> FilmDescription | None:
         data = await self._t.get_json(f"/film/{film_id}/description")
@@ -170,26 +185,28 @@ class AsyncFilmsService:
         prof = enum_value(profession)
         return as_model_list(FilmRole, await self._t.get_json(f"/film/{film_id}/roles/{prof}"))
 
-    async def get_actor_characters(self, film_id: int) -> list[dict[str, Any]]:
-        return await self._t.get_json(f"/film/{film_id}/role/actors/characters") or []
+    async def get_actor_characters(self, film_id: int) -> list[ActorCharacters]:
+        data = await self._t.get_json(f"/film/{film_id}/role/actors/characters")
+        return as_model_list(ActorCharacters, data)
 
-    async def get_top_roles(self, film_id: int) -> list[dict[str, Any]]:
-        return await self._t.get_json(f"/film/{film_id}/top-roles") or []
+    async def get_top_roles(self, film_id: int) -> list[TopRole]:
+        return as_model_list(TopRole, await self._t.get_json(f"/film/{film_id}/top-roles"))
 
     async def get_box_office(self, film_id: int) -> BoxOffice | None:
         return as_optional_model(BoxOffice, await self._t.get_json(f"/film/{film_id}/box-office"))
 
-    async def get_videos(self, film_id: int) -> list[dict[str, Any]]:
-        return await self._t.get_json(f"/film/{film_id}/videos") or []
+    async def get_videos(self, film_id: int) -> list[FilmVideo]:
+        return as_model_list(FilmVideo, await self._t.get_json(f"/film/{film_id}/videos"))
 
-    async def get_web_video_sources(self, video_id: int) -> list[dict[str, Any]]:
-        return await self._t.get_json(f"/webVideo/{video_id}/sources") or []
+    async def get_web_video_sources(self, video_id: int) -> list[WebVideoSource]:
+        data = await self._t.get_json(f"/webVideo/{video_id}/sources")
+        return as_model_list(WebVideoSource, data)
 
-    async def get_photos(self, film_id: int) -> list[dict[str, Any]]:
-        return await self._t.get_json(f"/film/{film_id}/photos") or []
+    async def get_photos(self, film_id: int) -> list[FilmPhoto]:
+        return as_model_list(FilmPhoto, await self._t.get_json(f"/film/{film_id}/photos"))
 
-    async def get_curiosities(self, film_id: int) -> list[dict[str, Any]]:
-        return await self._t.get_json(f"/film/{film_id}/curiosities") or []
+    async def get_curiosities(self, film_id: int) -> list[FilmCuriosity]:
+        return as_model_list(FilmCuriosity, await self._t.get_json(f"/film/{film_id}/curiosities"))
 
     async def get_forum_topics(self, film_path_or_id: str | int) -> list[ForumTopic]:
         if isinstance(film_path_or_id, int) and not isinstance(film_path_or_id, bool):
@@ -200,8 +217,8 @@ class AsyncFilmsService:
         html_content = await self._t.get_html(url_path)
         return parse_forum_topics(html_content, base_web_url=self._t.config.base_web_url)
 
-    async def get_serial_seasons(self, serial_id: int) -> list[dict[str, Any]]:
-        return await self._t.get_json(f"/serial/{serial_id}/seasons") or []
+    async def get_serial_seasons(self, serial_id: int) -> list[SerialSeason]:
+        return as_model_list(SerialSeason, await self._t.get_json(f"/serial/{serial_id}/seasons"))
 
     async def get_serial_season_rating(self, serial_id: int, season_number: int = 1) -> FilmRating:
         data = await self._t.get_json(f"/serial/{serial_id}/season/{season_number}/rating")
@@ -209,11 +226,15 @@ class AsyncFilmsService:
             return FilmRating(id=serial_id)
         return as_model(FilmRating, data)
 
-    async def get_festivals(self) -> list[dict[str, Any]]:
-        return await self._t.get_json("/awards/festivals") or []
+    async def get_festivals(self) -> list[Festival]:
+        return as_model_list(Festival, await self._t.get_json("/awards/festivals"))
 
-    async def get_cinema_premieres(self) -> dict[str, list[int]]:
-        return await self._t.get_json("/film/premieres/cinema") or {}
+    async def get_cinema_premieres(self) -> list[CinemaPremiereDay]:
+        raw = await self._t.get_json("/film/premieres/cinema") or {}
+        return [
+            CinemaPremiereDay(premiere_date=date.fromisoformat(day), film_ids=list(ids))
+            for day, ids in sorted(raw.items())
+        ]
 
     async def get_popular_in_cinema(self) -> list[int]:
         return list(await self._t.get_json("/film/popular/in-cinema") or [])

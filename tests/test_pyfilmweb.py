@@ -259,3 +259,142 @@ def test_markup_parser_and_film_description_helpers() -> None:
     assert desc.synopsis_entities == parsed.entities
     assert FilmDescription(id=1, synopsis=None).plain_synopsis is None
     assert Profession.VOICES.value == "voices"
+
+
+def test_cinema_get_nearby_lonlat_and_validation() -> None:
+    captured: list[dict[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(dict(request.url.params))
+        return _json_response([{"id": 1810, "city": 2, "distance": 0.36}])
+
+    with _sync_client(handler) as client:
+        res = client.cinema.get_nearby_lonlat(19.94, 50.06)
+        assert len(res) == 1
+        assert res[0].id == 1810 and res[0].city == 2 and res[0].iso_code is None
+        with pytest.raises(ValueError, match="lon"):
+            client.cinema.get_nearby_lonlat(181.0, 50.0)
+        with pytest.raises(ValueError, match="lat"):
+            client.cinema.get_nearby_lonlat(19.94, 91.0)
+
+    assert captured == [{"latitude": "50.06", "longitude": "19.94"}]
+
+
+async def test_async_cinema_get_nearby_lonlat() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params["latitude"] == "54.35"
+        assert request.url.params["longitude"] == "18.65"
+        return _json_response([{"id": 3051, "city": 5, "distance": 0.31}])
+
+    async with _async_client(handler) as client:
+        res = await client.cinema.get_nearby_lonlat(18.65, 54.35)
+        assert res[0].city == 5
+
+
+def test_newly_typed_models_across_services() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if path.endswith("/film/1211/preview"):
+            return _json_response(
+                {
+                    "id": 1211,
+                    "duration": 195,
+                    "countries": [{"id": 53, "code": "US"}],
+                    "genres": [{"id": 6, "name": {"text": "Dramat"}}],
+                    "poster": {"path": "/12/11/1211/7876866_1.$.jpg"},
+                }
+            )
+        if path.endswith("/role/actors/characters"):
+            return _json_response(
+                [{"role": 1, "roleCharacters": [{"names": [{"name": "Oskar Schindler"}]}]}]
+            )
+        if path.endswith("/top-roles"):
+            return _json_response([{"id": 7737, "person": 171, "count": 8794, "rate": 9.4}])
+        if path.endswith("/videos"):
+            return _json_response([{"id": 75121, "name": "Zwiastun", "type": "trailer"}])
+        if path.endswith("/webVideo/75121/sources"):
+            return _json_response([{"path": "/f/59/test.mp4", "height": 1080}])
+        if path.endswith("/photos"):
+            return _json_response([{"id": 183279, "sourcePath": "/12/11/1211/183279_4.$.jpg"}])
+        if path.endswith("/curiosities"):
+            return _json_response(
+                [{"id": 11, "curiosity": "[person=106]Spielberg[/person] test", "category": 1}]
+            )
+        if path.endswith("/serial/430668/seasons"):
+            return _json_response(
+                [
+                    {
+                        "id": 1,
+                        "seasonNumber": 1,
+                        "firstEpisodeAirDate": {"episodeId": 12142, "airDateInt": 20080120},
+                    }
+                ]
+            )
+        if path.endswith("/awards/festivals"):
+            return _json_response([{"id": 25, "name": "Cannes"}])
+        if path.endswith("/person/1852763/biographies"):
+            return _json_response(
+                [{"id": 1, "description": "[film=662784]Performer[/film] bio"}]
+            )
+        if path.endswith("/person/1852763/awards"):
+            return _json_response(
+                [{"won": True, "film": 876866, "award": {"id": 62, "name": "Złote Lwy"}}]
+            )
+        if path.endswith("/person/1852763/counters"):
+            return _json_response({"awards": 7, "nominations": 37, "productionsCount": 8})
+        if path.endswith("/person/1852763/roles/director"):
+            return _json_response([{"id": 1, "film": 10065024, "titleYear": 2026}])
+        if path.endswith("/cinemas/city/28"):
+            return _json_response(
+                {"cinemas": [{"id": 40, "name": "Luna", "dates": ["2026-12-29"]}]}
+            )
+        if path.endswith("/films/search"):
+            return _json_response(
+                {"total": 1, "searchHits": [{"id": 9509, "type": "film", "matchedTitle": "Shrek"}]}
+            )
+        if path.endswith("/film/premieres/cinema"):
+            return _json_response({"2027-01-08": [1471], "2027-01-01": [10058563, 10062007]})
+        return httpx.Response(404)
+
+    with _sync_client(handler) as client:
+        prev = client.films.get_preview(1211)
+        assert prev.country_codes == ["US"]
+        assert prev.genre_names == ["Dramat"]
+        assert prev.duration == 195
+        assert prev.poster_url == "https://fwcdn.pl/fpo/12/11/1211/7876866_1.3.jpg"
+
+        chars = client.films.get_actor_characters(1211)
+        assert chars[0].character_names == ["Oskar Schindler"]
+        assert client.films.get_top_roles(1211)[0].person == 171
+        assert client.films.get_videos(1211)[0].id == 75121
+        assert client.films.get_web_video_sources(75121)[0].stream_url == "https://fwcdn.pl/video/f/59/test.mp4"
+        assert client.films.get_photos(1211)[0].photo_url == "https://fwcdn.pl/fph/12/11/1211/183279_4.2.jpg"
+
+        cur = client.films.get_curiosities(1211)[0]
+        assert cur.plain_curiosity == "Spielberg test"
+        assert cur.curiosity_entities[0].id == 106
+
+        season = client.films.get_serial_seasons(430668)[0]
+        assert season.first_episode_air_date is not None
+        assert season.first_episode_air_date.as_date == date(2008, 1, 20)
+        assert client.films.get_festivals()[0].name == "Cannes"
+
+        bio = client.persons.get_biographies(1852763)[0]
+        assert bio.plain_description == "Performer bio"
+        assert bio.description_entities[0].kind == "film"
+        assert client.persons.get_awards(1852763)[0].won is True
+        assert client.persons.get_counters(1852763).productions_count == 8
+        assert client.persons.get_roles(1852763)[0].film == 10065024
+
+        in_city = client.cinema.get_film_cinemas_in_city(1211, 28)
+        assert in_city.cinemas[0].name == "Luna"
+
+        search_films = client.search.films("shrek")
+        assert search_films.total == 1
+        assert search_films.search_hits[0].display_title == "Shrek"
+
+        premieres = client.films.get_cinema_premieres()
+        assert len(premieres) == 2
+        assert premieres[0].premiere_date == date(2027, 1, 1)
+        assert premieres[0].film_ids == [10058563, 10062007]
+        assert premieres[1].premiere_date == date(2027, 1, 8)

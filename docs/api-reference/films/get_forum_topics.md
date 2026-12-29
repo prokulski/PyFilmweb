@@ -14,13 +14,13 @@ await client.films.get_forum_topics(film_path_or_id: str | int) -> list[ForumTop
 
 **Endpoint:** `HTML GET /film/{slug}/discussion`
 
-Ponieważ `/api/v1` nie wystawia forum jako JSON, metoda pobiera stronę HTML i parsuje ją przez `html.parser`. Jeśli podasz `film_id` (`int`, nie `bool`), najpierw wywoła `get_info` do zbudowania URL-a.
+Ponieważ `/api/v1` nie wystawia forum jako JSON, metoda pobiera stronę HTML i parsuje ją przez `html.parser`. Jeśli podasz `film_id` (`int`, nie `bool`), najpierw wywoła `get_info`.
 
 ## Parametry
 
 | Parametr | Typ | Domyślnie | Opis |
 |---|---|---|---|
-| `film_path_or_id` | `str \| int` | *wymagany* | ID filmu (`int`) lub ścieżka względna / slug (np. `/film/Lista+Schindlera-1993-1211`). |
+| `film_path_or_id` | `str \| int` | *wymagany* | ID filmu (`int`) lub ścieżka względna / slug. |
 
 ## Zwracana wartość
 

@@ -14,7 +14,7 @@ await client.search.all(query: str, page: int = 1) -> SearchResponse
 
 **Endpoint:** `GET /search?query=...&page=...`
 
-Zwraca `SearchResponse` z `search_counts` (liczba wyników per kategoria) i `search_hits` (`display_title` ujednolica `matched_title` i `matched_name`).
+Zwraca `SearchResponse` z `search_counts` i `search_hits` (`display_title` ujednolica `matched_title` i `matched_name`).
 
 ## Parametry
 

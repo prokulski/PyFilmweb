@@ -14,7 +14,7 @@ await client.vod.get_providers(country_code: str = 'PL') -> list[VodProvider]
 
 **Endpoint:** `GET /vod/providers/list?countryCode=PL`
 
-Zwraca listę `VodProvider` (np. Netflix, HBO Max, Disney+, Player). Zbuduj z niej mapę `{id: display_name}`, aby opisać wyniki `get_film_offers`.
+Zwraca listę `VodProvider` (np. Netflix, HBO Max, Disney+, Player). Zbuduj z niej mapę `{id: display_name}` dla `get_film_offers`.
 
 ## Parametry
 

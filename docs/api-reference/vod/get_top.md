@@ -14,7 +14,7 @@ await client.vod.get_top(date_from: date | str, date_until: date | str, country_
 
 **Endpoint:** `GET /vod/top?from=YYYY-MM-DD&until=YYYY-MM-DD&countryCode=PL`
 
-Akceptuje zarówno `datetime.date`, jak i stringi `YYYY-MM-DD`.
+Akceptuje `datetime.date` oraz stringi `YYYY-MM-DD`.
 
 ## Parametry
 

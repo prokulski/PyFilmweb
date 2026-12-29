@@ -14,7 +14,7 @@ await client.films.get_box_office(film_id: int) -> BoxOffice | None
 
 **Endpoint:** `GET /film/{film_id}/box-office`
 
-Zwraca `None`, gdy Filmweb nie ma danych finansowych dla tytułu. Automatycznie mapuje niespójne aliasy API (`totalUSAGross`, `usaposition`).
+Zwraca `None`, gdy Filmweb nie ma danych finansowych dla tytułu. Mapuje niespójne aliasy API (`totalUSAGross`, `usaposition`).
 
 ## Parametry
 

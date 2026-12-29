@@ -5,7 +5,7 @@ from datetime import date
 from pydantic import Field, computed_field
 
 from ..cdn import get_person_photo_url
-from .base import FilmwebModel, parse_date_int
+from .base import FilmwebModel, MarkupEntity, ParsedText, parse_date_int
 
 
 class PersonPoster(FilmwebModel):
@@ -71,6 +71,94 @@ class PersonPreview(FilmwebModel):
     @property
     def photo_url(self) -> str | None:
         return get_person_photo_url(self.poster.path if self.poster else None, size=2)
+
+
+class PersonBiography(FilmwebModel):
+    """Biografia osoby (/person/{id}/biographies)."""
+
+    id: int | None = None
+    person: int | None = None
+    user: int | None = None
+    description: str | None = None
+
+    def parse_description(self) -> ParsedText:
+        """Zwraca biografię bez znaczników Filmweb oraz listę referencji."""
+        from ..parsers.markup import parse_markup
+
+        return parse_markup(self.description)
+
+    @property
+    def plain_description(self) -> str | None:
+        if self.description is None:
+            return None
+        return self.parse_description().text
+
+    @property
+    def description_entities(self) -> list[MarkupEntity]:
+        return self.parse_description().entities
+
+
+class AwardCategory(FilmwebModel):
+    """Kategoria nagrody."""
+
+    id: int | None = None
+    name: str | None = None
+    priority: int | None = None
+    person_related: bool | None = None
+    video_related: bool | None = None
+
+
+class AwardRef(FilmwebModel):
+    """Statuetka / nagroda."""
+
+    id: int | None = None
+    name: str | None = None
+    priority: int | None = None
+    path: str | None = None
+
+
+class AwardOrganization(FilmwebModel):
+    """Organizacja / festiwal przyznający nagrodę."""
+
+    id: int | None = None
+    name: str | None = None
+    priority: int | None = None
+    festival_with_votes: bool | None = None
+    block_questionnaire_results: bool | None = None
+
+
+class PersonAward(FilmwebModel):
+    """Nagroda lub nominacja osoby (/person/{id}/awards)."""
+
+    won: bool | None = None
+    film: int | None = None
+    category: AwardCategory | None = None
+    award: AwardRef | None = None
+    organization: AwardOrganization | None = None
+
+
+class PersonCounters(FilmwebModel):
+    """Liczniki zasobów osoby (/person/{id}/counters)."""
+
+    descriptions: int = 0
+    awards: int = 0
+    nominations: int = 0
+    photos: int = 0
+    curiosities: int = 0
+    posters: int = 0
+    video: int = 0
+    role_counts: dict[str, int] = Field(default_factory=dict)
+    productions_count: int = 0
+
+
+class PersonRole(FilmwebModel):
+    """Pozycja filmografii osoby (/person/{id}/roles/{profession})."""
+
+    id: int
+    film: int
+    film_entity_name: str | None = None
+    title_year: int | None = None
+    profession: str | None = None
 
 
 class PersonRoleRating(FilmwebModel):

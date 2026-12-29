@@ -54,7 +54,7 @@ Typ: `FilmRating` — pełna dokumentacja modeli: [`FilmRating`](../models/film.
 
 ```python
 with FilmwebClient() as client:
-    s1 = client.films.get_serial_season_rating(serial_id, season_number=1)
+    s1 = client.films.get_serial_season_rating(430668, season_number=1)
     print(s1.rate, s1.count)
 ```
 

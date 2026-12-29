@@ -41,6 +41,13 @@ class SearchResponse(FilmwebModel):
     search_hits: list[SearchHit] = Field(default_factory=list)
 
 
+class SearchCategoryResponse(FilmwebModel):
+    """Odpowiedź wyszukiwania per kategoria lub live (/live/search, /films/search, ...)."""
+
+    total: int = 0
+    search_hits: list[SearchHit] = Field(default_factory=list)
+
+
 class GenreName(FilmwebModel):
     text: str
 

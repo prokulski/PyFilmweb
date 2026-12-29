@@ -13,6 +13,13 @@ Modele odpowiedzi dla `client.persons`.
 | [`PersonPreviewInfo`](#personpreviewinfo) | Sekcja `info` z datą urodzenia i śmierci. |
 | [`Birthplace`](#birthplace) | Miejsce urodzenia osoby. |
 | [`PersonPreview`](#personpreview) | Rozszerzony podgląd osoby (`/person/{id}/preview`). |
+| [`PersonBiography`](#personbiography) | Biografia osoby (`/person/{id}/biographies`). |
+| [`AwardCategory`](#awardcategory) | Kategoria nagrody. |
+| [`AwardRef`](#awardref) | Statuetka / nazwa nagrody. |
+| [`AwardOrganization`](#awardorganization) | Organizacja / festiwal przyznający nagrodę. |
+| [`PersonAward`](#personaward) | Nagroda lub nominacja osoby (`/person/{id}/awards`). |
+| [`PersonCounters`](#personcounters) | Liczniki zasobów osoby (`/person/{id}/counters`). |
+| [`PersonRole`](#personrole) | Pozycja filmografii osoby (`/person/{id}/roles/{profession}`). |
 | [`PersonRoleRating`](#personrolerating) | Ocena filmu w filmografii twórcy (`/person/{id}/roles/{profession}/ratings`). |
 
 ## `PersonPoster`
@@ -84,6 +91,98 @@ Rozszerzony podgląd osoby (`/person/{id}/preview`).
 **Właściwości i metody pochodne:**
 
 - `photo_url` — `str | None` (`@computed_field`) — pełny URL zdjęcia (`size=2`).
+
+## `PersonBiography`
+
+Biografia osoby (`/person/{id}/biographies`).
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int \| None` | auto (camelCase) | `None` |
+| `person` | `int \| None` | auto (camelCase) | `None` |
+| `user` | `int \| None` | auto (camelCase) | `None` |
+| `description` | `str \| None` | auto (camelCase) | `None` |
+
+**Właściwości i metody pochodne:**
+
+- `plain_description` — `str | None` (`@property`) — biografia bez znaczników.
+- `description_entities` — `list[MarkupEntity]` (`@property`) — lista referencji.
+- `parse_description()` — `ParsedText` — zwraca `text` i `entities`.
+
+## `AwardCategory`
+
+Kategoria nagrody.
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int \| None` | auto (camelCase) | `None` |
+| `name` | `str \| None` | auto (camelCase) | `None` |
+| `priority` | `int \| None` | auto (camelCase) | `None` |
+| `person_related` | `bool \| None` | `personRelated` | `None` |
+| `video_related` | `bool \| None` | `videoRelated` | `None` |
+
+## `AwardRef`
+
+Statuetka / nazwa nagrody.
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int \| None` | auto (camelCase) | `None` |
+| `name` | `str \| None` | auto (camelCase) | `None` |
+| `priority` | `int \| None` | auto (camelCase) | `None` |
+| `path` | `str \| None` | auto (camelCase) | `None` |
+
+## `AwardOrganization`
+
+Organizacja / festiwal przyznający nagrodę.
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int \| None` | auto (camelCase) | `None` |
+| `name` | `str \| None` | auto (camelCase) | `None` |
+| `priority` | `int \| None` | auto (camelCase) | `None` |
+| `festival_with_votes` | `bool \| None` | `festivalWithVotes` | `None` |
+| `block_questionnaire_results` | `bool \| None` | `blockQuestionnaireResults` | `None` |
+
+## `PersonAward`
+
+Nagroda lub nominacja osoby (`/person/{id}/awards`).
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `won` | `bool \| None` | auto (camelCase) | `None` |
+| `film` | `int \| None` | auto (camelCase) | `None` |
+| `category` | `AwardCategory \| None` | auto (camelCase) | `None` |
+| `award` | `AwardRef \| None` | auto (camelCase) | `None` |
+| `organization` | `AwardOrganization \| None` | auto (camelCase) | `None` |
+
+## `PersonCounters`
+
+Liczniki zasobów osoby (`/person/{id}/counters`).
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `descriptions` | `int` | auto (camelCase) | `0` |
+| `awards` | `int` | auto (camelCase) | `0` |
+| `nominations` | `int` | auto (camelCase) | `0` |
+| `photos` | `int` | auto (camelCase) | `0` |
+| `curiosities` | `int` | auto (camelCase) | `0` |
+| `posters` | `int` | auto (camelCase) | `0` |
+| `video` | `int` | auto (camelCase) | `0` |
+| `role_counts` | `dict[str, int]` | `roleCounts` | `dict()` |
+| `productions_count` | `int` | `productionsCount` | `0` |
+
+## `PersonRole`
+
+Pozycja filmografii osoby (`/person/{id}/roles/{profession}`).
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int` | auto (camelCase) | *wymagane* |
+| `film` | `int` | auto (camelCase) | *wymagane* |
+| `film_entity_name` | `str \| None` | `filmEntityName` | `None` |
+| `title_year` | `int \| None` | `titleYear` | `None` |
+| `profession` | `str \| None` | auto (camelCase) | `None` |
 
 ## `PersonRoleRating`
 

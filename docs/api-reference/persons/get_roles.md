@@ -6,15 +6,15 @@ Filmografia osoby w ramach wskazanej profesji.
 
 ```python
 # sync
-client.persons.get_roles(person_id: int, profession: Profession | str = Profession.DIRECTOR) -> list[dict[str, Any]]
+client.persons.get_roles(person_id: int, profession: Profession | str = Profession.DIRECTOR) -> list[PersonRole]
 
 # async
-await client.persons.get_roles(person_id: int, profession: Profession | str = Profession.DIRECTOR) -> list[dict[str, Any]]
+await client.persons.get_roles(person_id: int, profession: Profession | str = Profession.DIRECTOR) -> list[PersonRole]
 ```
 
 **Endpoint:** `GET /person/{person_id}/roles/{profession}`
 
-Zwraca surową listę projektów (każdy zawiera m.in. ID filmu pod kluczem `film` oraz `titleYear`).
+Zwraca listę `PersonRole` (`film`, `title_year`, `profession`, `film_entity_name`).
 
 ## Parametry
 
@@ -25,7 +25,17 @@ Zwraca surową listę projektów (każdy zawiera m.in. ID filmu pod kluczem `fil
 
 ## Zwracana wartość
 
-Typ: `list[dict[str, Any]]`
+Typ: `list[PersonRole]` — pełna dokumentacja modeli: [`PersonRole`](../models/person.md#personrole).
+
+### Pola `PersonRole`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int` | auto (camelCase) | *wymagane* |
+| `film` | `int` | auto (camelCase) | *wymagane* |
+| `film_entity_name` | `str \| None` | `filmEntityName` | `None` |
+| `title_year` | `int \| None` | `titleYear` | `None` |
+| `profession` | `str \| None` | auto (camelCase) | `None` |
 
 ## Przykład
 
@@ -33,10 +43,9 @@ Typ: `list[dict[str, Any]]`
 from pyfilmweb import FilmwebClient, Profession
 
 with FilmwebClient() as client:
-    roles = client.persons.get_roles(1852763, Profession.DIRECTOR)
-    for r in roles[:5]:
-        info = client.films.get_info(r["film"])
-        print(f"{info.title} ({r.get('titleYear')})")
+    for r in client.persons.get_roles(1852763, Profession.DIRECTOR)[:5]:
+        info = client.films.get_info(r.film)
+        print(f"{info.title} ({r.title_year})")
 ```
 
 ## Zobacz też

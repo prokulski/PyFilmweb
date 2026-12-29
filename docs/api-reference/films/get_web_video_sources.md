@@ -2,36 +2,48 @@
 
 # `films.get_web_video_sources`
 
-Bezpośrednie źródła wideo (MP4 / HLS) z CDN.
+Bezpośrednie źródła wideo (MP4 / WebM) z CDN.
 
 ```python
 # sync
-client.films.get_web_video_sources(video_id: int) -> list[dict[str, Any]]
+client.films.get_web_video_sources(video_id: int) -> list[WebVideoSource]
 
 # async
-await client.films.get_web_video_sources(video_id: int) -> list[dict[str, Any]]
+await client.films.get_web_video_sources(video_id: int) -> list[WebVideoSource]
 ```
 
 **Endpoint:** `GET /webVideo/{video_id}/sources`
 
-Przyjmuje ID materiału wideo (np. z `get_videos`).
+Każdy `WebVideoSource` udostępnia rozdzielczość (`height`), `mime_type` oraz gotowy URL w `stream_url`.
 
 ## Parametry
 
 | Parametr | Typ | Domyślnie | Opis |
 |---|---|---|---|
-| `video_id` | `int` | *wymagany* | ID wideo w Filmweb. |
+| `video_id` | `int` | *wymagany* | ID wideo w Filmweb (z `get_videos`). |
 
 ## Zwracana wartość
 
-Typ: `list[dict[str, Any]]`
+Typ: `list[WebVideoSource]` — pełna dokumentacja modeli: [`WebVideoSource`](../models/film.md#webvideosource).
+
+### Pola `WebVideoSource`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `path` | `str` | auto (camelCase) | *wymagane* |
+| `mime_type` | `str \| None` | `mimeType` | `None` |
+| `height` | `int \| None` | auto (camelCase) | `None` |
+
+**Właściwości i metody pochodne:**
+
+- `stream_url` — `str | None` (`@computed_field`) — pełny URL strumienia CDN.
 
 ## Przykład
 
 ```python
 with FilmwebClient() as client:
-    sources = client.films.get_web_video_sources(video_id)
-    print(sources)
+    for src in client.films.get_web_video_sources(video_id):
+        print(f"{src.height}p ({src.mime_type}): {src.stream_url}")
 ```
 
 ## Zobacz też

@@ -14,7 +14,7 @@ await client.vod.get_film_offers(film_id: int) -> list[VodOffer]
 
 **Endpoint:** `GET /vod/film/{film_id}/providers/list`
 
-Każda oferta ma listę `payments` (`VodPayment`), w której `price` jest w groszach, a właściwość `price_pln` zwraca kwotę w złotych.
+Każda oferta ma listę `payments` (`VodPayment`), gdzie `price` jest w groszach, a `price_pln` w złotych.
 
 ## Parametry
 

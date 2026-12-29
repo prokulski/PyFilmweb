@@ -14,7 +14,7 @@ await client.films.get_rating(film_id: int) -> FilmRating
 
 **Endpoint:** `GET /film/{film_id}/rating`
 
-Przy pustej odpowiedzi zwraca `FilmRating(id=film_id)` z zerowymi licznikami. Właściwość `vote_distribution` daje słownik `{1: ..., ..., 10: ...}`.
+Przy pustej odpowiedzi zwraca `FilmRating(id=film_id)`. Właściwość `vote_distribution` zwraca słownik `{1: ..., ..., 10: ...}`.
 
 ## Parametry
 

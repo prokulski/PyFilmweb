@@ -6,15 +6,15 @@ Ciekawostki z planu i produkcji filmu.
 
 ```python
 # sync
-client.films.get_curiosities(film_id: int) -> list[dict[str, Any]]
+client.films.get_curiosities(film_id: int) -> list[FilmCuriosity]
 
 # async
-await client.films.get_curiosities(film_id: int) -> list[dict[str, Any]]
+await client.films.get_curiosities(film_id: int) -> list[FilmCuriosity]
 ```
 
 **Endpoint:** `GET /film/{film_id}/curiosities`
 
-Zwraca listę surowych słowników z ciekawostkami powiązanymi z filmem.
+Każdy `FilmCuriosity` udostępnia `plain_curiosity` (bez znaczników) oraz `curiosity_entities` (`list[MarkupEntity]`).
 
 ## Parametry
 
@@ -24,16 +24,32 @@ Zwraca listę surowych słowników z ciekawostkami powiązanymi z filmem.
 
 ## Zwracana wartość
 
-Typ: `list[dict[str, Any]]`
+Typ: `list[FilmCuriosity]` — pełna dokumentacja modeli: [`FilmCuriosity`](../models/film.md#filmcuriosity), [`MarkupEntity`](../models/base.md#markupentity), [`ParsedText`](../models/base.md#parsedtext).
+
+### Pola `FilmCuriosity`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int` | auto (camelCase) | *wymagane* |
+| `curiosity` | `str \| None` | auto (camelCase) | `None` |
+| `category` | `int \| None` | auto (camelCase) | `None` |
+
+**Właściwości i metody pochodne:**
+
+- `plain_curiosity` — `str | None` (`@property`) — ciekawostka bez znaczników.
+- `curiosity_entities` — `list[MarkupEntity]` (`@property`) — lista referencji.
+- `parse_curiosity()` — `ParsedText` — zwraca `text` i `entities`.
 
 ## Przykład
 
 ```python
 with FilmwebClient() as client:
-    trivia = client.films.get_curiosities(1211)
-    print("Ciekawostek:", len(trivia))
+    for cur in client.films.get_curiosities(1211)[:3]:
+        print(cur.plain_curiosity)
+        print("  Encje:", cur.curiosity_entities)
 ```
 
 ## Zobacz też
 
 - [`films.get_description`](get_description.md)
+- [`parse_markup`](../helpers.md#parse_markup)

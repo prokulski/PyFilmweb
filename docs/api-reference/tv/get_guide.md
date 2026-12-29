@@ -14,7 +14,7 @@ await client.tv.get_guide(channel_id: int, on_date: date | str | None = None) ->
 
 **Endpoint:** `GET /channels/{channel_id}/tv-guide?date=YYYY-MM-DD`
 
-Każda pozycja (`TvProgram`) zawiera `title`, `zoned_start_time` (timezone-aware `datetime`), `duration`, opis oraz opcjonalnie ID filmu/serialu i ocenę.
+Każda pozycja (`TvProgram`) zawiera `title`, `zoned_start_time`, `duration`, opis oraz opcjonalnie ID filmu/serialu i ocenę.
 
 ## Parametry
 

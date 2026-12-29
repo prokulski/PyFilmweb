@@ -6,15 +6,15 @@ Kina w mieście grające dany film wraz z dostępnymi datami.
 
 ```python
 # sync
-client.cinema.get_film_cinemas_in_city(film_id: int, city_id: int) -> dict[str, Any]
+client.cinema.get_film_cinemas_in_city(film_id: int, city_id: int) -> FilmCinemasInCity
 
 # async
-await client.cinema.get_film_cinemas_in_city(film_id: int, city_id: int) -> dict[str, Any]
+await client.cinema.get_film_cinemas_in_city(film_id: int, city_id: int) -> FilmCinemasInCity
 ```
 
 **Endpoint:** `GET /film/{film_id}/cinemas/city/{city_id}`
 
-Zwraca surowy słownik z listą kin pod kluczem `cinemas`.
+Zwraca `FilmCinemasInCity` z listą obiektów `FilmCinema` (`id`, `name`, `dates`, `latitude`, `longitude`, `multiplex`).
 
 ## Parametry
 
@@ -25,14 +25,21 @@ Zwraca surowy słownik z listą kin pod kluczem `cinemas`.
 
 ## Zwracana wartość
 
-Typ: `dict[str, Any]`
+Typ: `FilmCinemasInCity` — pełna dokumentacja modeli: [`FilmCinemasInCity`](../models/cinema.md#filmcinemasincity), [`FilmCinema`](../models/cinema.md#filmcinema).
+
+### Pola `FilmCinemasInCity`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `cinemas` | `list[FilmCinema]` | auto (camelCase) | `list()` |
 
 ## Przykład
 
 ```python
 with FilmwebClient() as client:
     data = client.cinema.get_film_cinemas_in_city(film_id, city_id=28)
-    print("Liczba kin grających film:", len(data.get("cinemas", [])))
+    for c in data.cinemas[:5]:
+        print(f"{c.name}: {', '.join(c.dates)}")
 ```
 
 ## Zobacz też

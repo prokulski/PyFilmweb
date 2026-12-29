@@ -35,6 +35,24 @@ class CinemaInfo(FilmwebModel):
     lon: float | None = Field(default=None, validation_alias=AliasChoices("lon", "longitude"))
 
 
+class FilmCinema(FilmwebModel):
+    """Kino grające dany film z dostępnymi datami."""
+
+    id: int
+    name: str
+    city: int | None = None
+    dates: list[str] = Field(default_factory=list)
+    latitude: float | None = None
+    longitude: float | None = None
+    multiplex: str | None = None
+
+
+class FilmCinemasInCity(FilmwebModel):
+    """Lista kin w mieście grających dany film (/film/{id}/cinemas/city/{cityId})."""
+
+    cinemas: list[FilmCinema] = Field(default_factory=list)
+
+
 class Seance(FilmwebModel):
     """Pojedynczy seans w kinie."""
 

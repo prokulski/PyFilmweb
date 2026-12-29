@@ -6,15 +6,15 @@ Zwiastuny, teasery i materiały wideo filmu.
 
 ```python
 # sync
-client.films.get_videos(film_id: int) -> list[dict[str, Any]]
+client.films.get_videos(film_id: int) -> list[FilmVideo]
 
 # async
-await client.films.get_videos(film_id: int) -> list[dict[str, Any]]
+await client.films.get_videos(film_id: int) -> list[FilmVideo]
 ```
 
 **Endpoint:** `GET /film/{film_id}/videos`
 
-Zwraca surową listę materiałów wideo. ID wideo możesz przekazać do `get_web_video_sources(video_id)`, aby uzyskać bezpośrednie linki MP4/HLS.
+Zwraca listę `FilmVideo`. ID materiału (`video.id`) możesz przekazać do `get_web_video_sources(video.id)`.
 
 ## Parametry
 
@@ -24,14 +24,25 @@ Zwraca surową listę materiałów wideo. ID wideo możesz przekazać do `get_we
 
 ## Zwracana wartość
 
-Typ: `list[dict[str, Any]]`
+Typ: `list[FilmVideo]` — pełna dokumentacja modeli: [`FilmVideo`](../models/film.md#filmvideo).
+
+### Pola `FilmVideo`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int` | auto (camelCase) | *wymagane* |
+| `name` | `str \| None` | auto (camelCase) | `None` |
+| `type` | `str \| None` | auto (camelCase) | `None` |
+| `timestamp` | `datetime \| None` | auto (camelCase) | `None` |
+| `thumbnail` | `str \| None` | auto (camelCase) | `None` |
+| `comments` | `int` | auto (camelCase) | `0` |
 
 ## Przykład
 
 ```python
 with FilmwebClient() as client:
-    videos = client.films.get_videos(9509)
-    print("Liczba materiałów wideo:", len(videos))
+    for v in client.films.get_videos(10068059):
+        print(v.id, v.name, v.type, v.timestamp)
 ```
 
 ## Zobacz też

@@ -6,15 +6,15 @@ Lista nagród i nominacji osoby.
 
 ```python
 # sync
-client.persons.get_awards(person_id: int) -> list[dict[str, Any]]
+client.persons.get_awards(person_id: int) -> list[PersonAward]
 
 # async
-await client.persons.get_awards(person_id: int) -> list[dict[str, Any]]
+await client.persons.get_awards(person_id: int) -> list[PersonAward]
 ```
 
 **Endpoint:** `GET /person/{person_id}/awards`
 
-Zwraca surową listę słowników opisujących nagrody i nominacje festiwalowe.
+Każdy `PersonAward` zawiera flagę `won`, ID filmu (`film`), kategorię (`category`), nagrodę (`award`) oraz organizację (`organization`).
 
 ## Parametry
 
@@ -24,14 +24,25 @@ Zwraca surową listę słowników opisujących nagrody i nominacje festiwalowe.
 
 ## Zwracana wartość
 
-Typ: `list[dict[str, Any]]`
+Typ: `list[PersonAward]` — pełna dokumentacja modeli: [`PersonAward`](../models/person.md#personaward), [`AwardCategory`](../models/person.md#awardcategory), [`AwardRef`](../models/person.md#awardref), [`AwardOrganization`](../models/person.md#awardorganization).
+
+### Pola `PersonAward`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `won` | `bool \| None` | auto (camelCase) | `None` |
+| `film` | `int \| None` | auto (camelCase) | `None` |
+| `category` | `AwardCategory \| None` | auto (camelCase) | `None` |
+| `award` | `AwardRef \| None` | auto (camelCase) | `None` |
+| `organization` | `AwardOrganization \| None` | auto (camelCase) | `None` |
 
 ## Przykład
 
 ```python
 with FilmwebClient() as client:
-    awards = client.persons.get_awards(1852763)
-    print("Nagród/nominacji:", len(awards))
+    for a in client.persons.get_awards(1852763):
+        status = "wygrana" if a.won else "nominacja"
+        print(f"[{status}] {a.award.name if a.award else '-'} — {a.category.name if a.category else '-'}")
 ```
 
 ## Zobacz też

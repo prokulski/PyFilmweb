@@ -2,19 +2,19 @@
 
 # `films.get_preview`
 
-Kraj produkcji, gatunki, czas trwania i skrótowy podgląd filmu.
+Kraj produkcji, gatunki, czas trwania i rozszerzony podgląd filmu.
 
 ```python
 # sync
-client.films.get_preview(film_id: int) -> dict[str, Any]
+client.films.get_preview(film_id: int) -> FilmPreview
 
 # async
-await client.films.get_preview(film_id: int) -> dict[str, Any]
+await client.films.get_preview(film_id: int) -> FilmPreview
 ```
 
 **Endpoint:** `GET /film/{film_id}/preview`
 
-Zwraca surowy słownik z podglądem filmu (`countries`, `genres`, `duration`, `mainCast`, `directors`, `plot`). Przy pustej odpowiedzi zwraca `{}`.
+Zwraca model `FilmPreview` z wygodnymi właściwościami `country_codes`, `genre_names` i `poster_url`.
 
 ## Parametry
 
@@ -24,16 +24,42 @@ Zwraca surowy słownik z podglądem filmu (`countries`, `genres`, `duration`, `m
 
 ## Zwracana wartość
 
-Typ: `dict[str, Any]`
+Typ: `FilmPreview` — pełna dokumentacja modeli: [`FilmPreview`](../models/film.md#filmpreview), [`CountryRef`](../models/film.md#countryref), [`Genre`](../models/search.md#genre), [`FilmPoster`](../models/film.md#filmposter), [`FilmPlot`](../models/film.md#filmplot).
+
+### Pola `FilmPreview`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int \| None` | auto (camelCase) | `None` |
+| `title` | `FilmTitleEntry \| None` | auto (camelCase) | `None` |
+| `original_title` | `FilmTitleEntry \| None` | `originalTitle` | `None` |
+| `year` | `int \| None` | auto (camelCase) | `None` |
+| `entity_name` | `str \| None` | `entityName` | `None` |
+| `sub_type` | `str \| None` | `subType` | `None` |
+| `duration` | `int \| None` | auto (camelCase) | `None` |
+| `countries` | `list[CountryRef]` | auto (camelCase) | `list()` |
+| `genres` | `list[Genre]` | auto (camelCase) | `list()` |
+| `main_cast` | `list[CastMemberRef]` | `mainCast` | `list()` |
+| `directors` | `list[CastMemberRef]` | auto (camelCase) | `list()` |
+| `plot` | `FilmPlot \| None` | auto (camelCase) | `None` |
+| `plot_or_description_synopsis` | `str \| None` | `plotOrDescriptionSynopsis` | `None` |
+| `poster` | `FilmPoster \| None` | auto (camelCase) | `None` |
+| `cover_photo` | `FilmCoverPhoto \| None` | `coverPhoto` | `None` |
+| `site_recommends` | `bool \| None` | `siteRecommends` | `None` |
+
+**Właściwości i metody pochodne:**
+
+- `country_codes` — `list[str]` (`@property`) — kody ISO krajów produkcji.
+- `genre_names` — `list[str]` (`@property`) — nazwy gatunków.
+- `poster_url` — `str | None` (`@computed_field`) — pełny URL plakatu (`size=3`).
 
 ## Przykład
 
 ```python
 with FilmwebClient() as client:
     prev = client.films.get_preview(1211)
-    countries = [c["code"] for c in prev.get("countries", [])]
-    genres = [g["name"]["text"] for g in prev.get("genres", [])]
-    print(f"Kraj: {', '.join(countries)} | Gatunki: {', '.join(genres)} | {prev.get('duration')} min")
+    print(f"Kraj: {', '.join(prev.country_codes)} | Gatunki: {', '.join(prev.genre_names)}")
+    print(f"Czas trwania: {prev.duration} min | Plakat: {prev.poster_url}")
 ```
 
 ## Zobacz też

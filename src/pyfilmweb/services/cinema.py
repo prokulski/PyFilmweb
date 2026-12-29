@@ -1,11 +1,24 @@
 """Serwis domenowy kin i repertuaru."""
 
 from datetime import date
-from typing import Any
 
-from ..models.cinema import CinemaInfo, CinemaSummary, NearbyCinema, Seance
+from ..models.cinema import (
+    CinemaInfo,
+    CinemaSummary,
+    FilmCinemasInCity,
+    NearbyCinema,
+    Seance,
+)
 from ..transport import AsyncTransport, SyncTransport, normalize_date
 from ._common import as_model, as_model_list
+
+
+def _validate_lonlat(lon: float, lat: float) -> dict[str, float]:
+    if not -180.0 <= lon <= 180.0:
+        raise ValueError(f"lon must be in [-180, 180], got {lon!r}")
+    if not -90.0 <= lat <= 90.0:
+        raise ValueError(f"lat must be in [-90, 90], got {lat!r}")
+    return {"latitude": lat, "longitude": lon}
 
 
 class CinemaService:
@@ -15,7 +28,13 @@ class CinemaService:
         self._t = transport
 
     def get_nearby_geoip(self) -> list[NearbyCinema]:
+        """Najbliższe kina wg źródłowego IP serwera/maszyny wykonującej żądanie do Filmweb."""
         return as_model_list(NearbyCinema, self._t.get_json("/geoip/cinema"))
+
+    def get_nearby_lonlat(self, lon: float, lat: float) -> list[NearbyCinema]:
+        """Najbliższe kina dla wskazanych współrzędnych geograficznych (lon, lat)."""
+        params = _validate_lonlat(lon, lat)
+        return as_model_list(NearbyCinema, self._t.get_json("/geoip/cinema", params))
 
     def get_in_city(self, city_id: int) -> list[CinemaSummary]:
         return as_model_list(CinemaSummary, self._t.get_json(f"/city/{city_id}/cinemas"))
@@ -29,8 +48,9 @@ class CinemaService:
             Seance, self._t.get_json(f"/cinema/{cinema_id}/seances", {"date": date_str})
         )
 
-    def get_film_cinemas_in_city(self, film_id: int, city_id: int) -> dict[str, Any]:
-        return self._t.get_json(f"/film/{film_id}/cinemas/city/{city_id}") or {}
+    def get_film_cinemas_in_city(self, film_id: int, city_id: int) -> FilmCinemasInCity:
+        data = self._t.get_json(f"/film/{film_id}/cinemas/city/{city_id}") or {}
+        return as_model(FilmCinemasInCity, data)
 
     def get_film_seances(
         self,
@@ -52,7 +72,13 @@ class AsyncCinemaService:
         self._t = transport
 
     async def get_nearby_geoip(self) -> list[NearbyCinema]:
+        """Najbliższe kina wg źródłowego IP serwera/maszyny wykonującej żądanie do Filmweb."""
         return as_model_list(NearbyCinema, await self._t.get_json("/geoip/cinema"))
+
+    async def get_nearby_lonlat(self, lon: float, lat: float) -> list[NearbyCinema]:
+        """Najbliższe kina dla wskazanych współrzędnych geograficznych (lon, lat)."""
+        params = _validate_lonlat(lon, lat)
+        return as_model_list(NearbyCinema, await self._t.get_json("/geoip/cinema", params))
 
     async def get_in_city(self, city_id: int) -> list[CinemaSummary]:
         return as_model_list(CinemaSummary, await self._t.get_json(f"/city/{city_id}/cinemas"))
@@ -65,8 +91,9 @@ class AsyncCinemaService:
         data = await self._t.get_json(f"/cinema/{cinema_id}/seances", {"date": date_str})
         return as_model_list(Seance, data)
 
-    async def get_film_cinemas_in_city(self, film_id: int, city_id: int) -> dict[str, Any]:
-        return await self._t.get_json(f"/film/{film_id}/cinemas/city/{city_id}") or {}
+    async def get_film_cinemas_in_city(self, film_id: int, city_id: int) -> FilmCinemasInCity:
+        data = await self._t.get_json(f"/film/{film_id}/cinemas/city/{city_id}") or {}
+        return as_model(FilmCinemasInCity, data)
 
     async def get_film_seances(
         self,

@@ -35,12 +35,10 @@ from pyfilmweb import FilmwebClient
 with FilmwebClient() as client:
     info = client.films.get_info(1211)
     preview = client.films.get_preview(1211)
-    countries = [c["code"] for c in preview.get("countries", [])]
-    genres = [g["name"]["text"] for g in preview.get("genres", [])]
 
     print(f"{info.title} ({info.year}) — oryg. {info.original_title}")
-    print(f"Kraj: {', '.join(countries)} | Gatunki: {', '.join(genres)}")
-    print(f"Czas trwania: {preview.get('duration')} min")
+    print(f"Kraj: {', '.join(preview.country_codes)} | Gatunki: {', '.join(preview.genre_names)}")
+    print(f"Czas trwania: {preview.duration} min")
     print(f"Plakat: {info.poster_url}")
 ```
 
@@ -73,12 +71,9 @@ with FilmwebClient() as client:
 
     actors = client.films.get_roles(1211, Profession.ACTORS)
     # Uwaga: dla filmów animowanych (np. Shrek, ID 9509) użyj Profession.VOICES
-    characters = client.films.get_actor_characters(1211)
     char_by_role = {
-        c["role"]: " / ".join(
-            n["name"] for rc in c.get("roleCharacters", []) for n in rc.get("names", [])
-        )
-        for c in characters
+        c.role: " / ".join(c.character_names)
+        for c in client.films.get_actor_characters(1211)
     }
     for role in actors[:5]:
         person = client.persons.get_info(role.person)
@@ -115,7 +110,7 @@ with FilmwebClient() as client:
 ### 6. Osoba (`client.persons`) i czyszczenie znaczników w biografii
 
 ```python
-from pyfilmweb import FilmwebClient, Profession, parse_markup
+from pyfilmweb import FilmwebClient, Profession
 
 with FilmwebClient() as client:
     p_info = client.persons.get_info(1852763)      # Łukasz Ronduda
@@ -125,9 +120,8 @@ with FilmwebClient() as client:
 
     bios = client.persons.get_biographies(1852763)
     if bios:
-        parsed = parse_markup(bios[0].get("description"))
-        print(parsed.text[:200], "...")
-        print("Linkowane encje:", parsed.entities[:3])
+        print((bios[0].plain_description or "")[:200], "...")
+        print("Linkowane encje:", bios[0].description_entities[:3])
 
     role_ratings = client.persons.get_role_ratings(1852763, Profession.DIRECTOR)
     print("Ocenione filmy reżysera:", len(role_ratings))
@@ -212,7 +206,7 @@ Obie fasady (`FilmwebClient` i `AsyncFilmwebClient`) udostępniają te same serw
 |---|---|---:|
 | `client.films` | Filmy, seriale, oceny społeczności i krytyków, daty, role, box office, forum, rankingi | 24 |
 | `client.persons` | Osoby, biografie, nagrody, filmografia, oceny filmografii | 7 |
-| `client.cinema` | Kina (GeoIP, miasta, szczegóły) i seanse z linkami do biletów | 6 |
+| `client.cinema` | Kina (GeoIP serwera, `lon`/`lat`, miasta, szczegóły) i seanse z linkami do biletów | 7 |
 | `client.vod` | Platformy VOD, oferty filmu z cenami, top i premiery oryginalne | 4 |
 | `client.tv` | Kanały TV i program telewizyjny na wybrany dzień | 3 |
 | `client.search` | Wyszukiwanie globalne, autocomplete oraz po kategoriach | 5 |
@@ -220,7 +214,7 @@ Obie fasady (`FilmwebClient` i `AsyncFilmwebClient`) udostępniają te same serw
 ## Dokumentacja
 
 - [Referencja API (`docs/api-reference/`)](docs/api-reference/index.md) — zbiorczy indeks w stylu pandas / scikit-learn z osobnymi katalogami per domena (`films`, `persons`, `cinema`, `vod`, `tv`, `search`) oraz osobną stroną dla każdej metody i każdego modelu.
-- [Modele Pydantic (`docs/api-reference/models/`)](docs/api-reference/models/index.md) — indeks wszystkich 37 modeli z polami, aliasami JSON i właściwościami pochodnymi.
+- [Modele Pydantic (`docs/api-reference/models/`)](docs/api-reference/models/index.md) — indeks wszystkich 65 modeli z polami, aliasami JSON i właściwościami pochodnymi.
 - [Architektura (`docs/architecture.md`)](docs/architecture.md) — podział modułów, decyzje `dataclass` vs `pydantic`, transport HTTP i parser forum.
 - [Budowa i instalacja pakietu (`docs/packaging.md`)](docs/packaging.md) — budowanie `.whl`/`.tar.gz` (`uv build`) oraz dodanie pakietu do innego projektu (`uv add`, `pip install`, `editable`, Git).
 - [Przepisy i przykłady (`docs/examples.md`)](docs/examples.md) — praktyczne scenariusze (batch async z semaforem, mockowanie w testach, VOD, repertuar kin, TV, forum).

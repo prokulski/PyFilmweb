@@ -6,15 +6,15 @@ Wyszukiwanie wyłącznie filmów.
 
 ```python
 # sync
-client.search.films(query: str, page: int = 1) -> dict[str, Any]
+client.search.films(query: str, page: int = 1) -> SearchCategoryResponse
 
 # async
-await client.search.films(query: str, page: int = 1) -> dict[str, Any]
+await client.search.films(query: str, page: int = 1) -> SearchCategoryResponse
 ```
 
 **Endpoint:** `GET /films/search?query=...&page=...`
 
-Zwraca surową stronę wyników ograniczoną do kategorii filmów.
+Zwraca `SearchCategoryResponse` ograniczony do filmów.
 
 ## Parametry
 
@@ -25,13 +25,21 @@ Zwraca surową stronę wyników ograniczoną do kategorii filmów.
 
 ## Zwracana wartość
 
-Typ: `dict[str, Any]`
+Typ: `SearchCategoryResponse` — pełna dokumentacja modeli: [`SearchCategoryResponse`](../models/search.md#searchcategoryresponse), [`SearchHit`](../models/search.md#searchhit), [`CastMemberRef`](../models/search.md#castmemberref).
+
+### Pola `SearchCategoryResponse`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `total` | `int` | auto (camelCase) | `0` |
+| `search_hits` | `list[SearchHit]` | `searchHits` | `list()` |
 
 ## Przykład
 
 ```python
 with FilmwebClient() as client:
-    films = client.search.films("shrek", page=1)
+    res = client.search.films("shrek", page=1)
+    print([(h.id, h.display_title) for h in res.search_hits[:5]])
 ```
 
 ## Zobacz też

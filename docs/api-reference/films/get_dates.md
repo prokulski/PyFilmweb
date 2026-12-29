@@ -14,7 +14,7 @@ await client.films.get_dates(film_id: int) -> FilmDates
 
 **Endpoint:** `GET /film/{film_id}/dates`
 
-Zwraca model `FilmDates`. Każda dostępna data (`ReleaseDate`) udostępnia `as_date -> datetime.date | None`, kod kraju `country`, opcjonalny opis festiwalu i flagę `cinemas_release`.
+Każda dostępna data (`ReleaseDate`) udostępnia `as_date -> datetime.date | None`, kod kraju `country`, opcjonalny opis festiwalu i flagę `cinemas_release`.
 
 ## Parametry
 

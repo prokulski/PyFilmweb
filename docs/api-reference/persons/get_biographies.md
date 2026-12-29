@@ -2,19 +2,19 @@
 
 # `persons.get_biographies`
 
-Pełne biografie osoby (z możliwością czyszczenia znaczników).
+Pełne biografie osoby (z gotowym czyszczeniem znaczników).
 
 ```python
 # sync
-client.persons.get_biographies(person_id: int) -> list[dict[str, Any]]
+client.persons.get_biographies(person_id: int) -> list[PersonBiography]
 
 # async
-await client.persons.get_biographies(person_id: int) -> list[dict[str, Any]]
+await client.persons.get_biographies(person_id: int) -> list[PersonBiography]
 ```
 
 **Endpoint:** `GET /person/{person_id}/biographies`
 
-Tekst biografii często zawiera znaczniki `[film=...]` i `[person=...]` — użyj `parse_markup`, aby uzyskać czysty tekst i listę referencji.
+Każdy `PersonBiography` udostępnia surowy `description`, oczyszczony `plain_description` oraz listę referencji `description_entities`.
 
 ## Parametry
 
@@ -24,19 +24,30 @@ Tekst biografii często zawiera znaczniki `[film=...]` i `[person=...]` — uży
 
 ## Zwracana wartość
 
-Typ: `list[dict[str, Any]]` — powiązane modele pomocnicze: [`ParsedText`](../models/base.md#parsedtext), [`MarkupEntity`](../models/base.md#markupentity).
+Typ: `list[PersonBiography]` — pełna dokumentacja modeli: [`PersonBiography`](../models/person.md#personbiography), [`ParsedText`](../models/base.md#parsedtext), [`MarkupEntity`](../models/base.md#markupentity).
+
+### Pola `PersonBiography`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int \| None` | auto (camelCase) | `None` |
+| `person` | `int \| None` | auto (camelCase) | `None` |
+| `user` | `int \| None` | auto (camelCase) | `None` |
+| `description` | `str \| None` | auto (camelCase) | `None` |
+
+**Właściwości i metody pochodne:**
+
+- `plain_description` — `str | None` (`@property`) — biografia bez znaczników.
+- `description_entities` — `list[MarkupEntity]` (`@property`) — lista referencji.
+- `parse_description()` — `ParsedText` — zwraca `text` i `entities`.
 
 ## Przykład
 
 ```python
-from pyfilmweb import FilmwebClient, parse_markup
-
 with FilmwebClient() as client:
-    bios = client.persons.get_biographies(1852763)
-    if bios:
-        parsed = parse_markup(bios[0].get("description"))
-        print(parsed.text[:300])
-        print("Encje:", parsed.entities[:5])
+    for bio in client.persons.get_biographies(1852763):
+        print((bio.plain_description or "")[:300])
+        print("Encje:", bio.description_entities[:5])
 ```
 
 ## Zobacz też

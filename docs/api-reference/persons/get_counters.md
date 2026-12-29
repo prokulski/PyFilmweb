@@ -6,15 +6,15 @@ Liczniki ról, nagród, zdjęć i biografii osoby.
 
 ```python
 # sync
-client.persons.get_counters(person_id: int) -> dict[str, Any]
+client.persons.get_counters(person_id: int) -> PersonCounters
 
 # async
-await client.persons.get_counters(person_id: int) -> dict[str, Any]
+await client.persons.get_counters(person_id: int) -> PersonCounters
 ```
 
 **Endpoint:** `GET /person/{person_id}/counters`
 
-Zwraca surowy słownik z podsumowaniem zasobów przypisanych do osoby.
+Zwraca typowany model `PersonCounters` (`awards`, `nominations`, `role_counts`, `productions_count`, ...).
 
 ## Parametry
 
@@ -24,13 +24,28 @@ Zwraca surowy słownik z podsumowaniem zasobów przypisanych do osoby.
 
 ## Zwracana wartość
 
-Typ: `dict[str, Any]`
+Typ: `PersonCounters` — pełna dokumentacja modeli: [`PersonCounters`](../models/person.md#personcounters).
+
+### Pola `PersonCounters`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `descriptions` | `int` | auto (camelCase) | `0` |
+| `awards` | `int` | auto (camelCase) | `0` |
+| `nominations` | `int` | auto (camelCase) | `0` |
+| `photos` | `int` | auto (camelCase) | `0` |
+| `curiosities` | `int` | auto (camelCase) | `0` |
+| `posters` | `int` | auto (camelCase) | `0` |
+| `video` | `int` | auto (camelCase) | `0` |
+| `role_counts` | `dict[str, int]` | `roleCounts` | `dict()` |
+| `productions_count` | `int` | `productionsCount` | `0` |
 
 ## Przykład
 
 ```python
 with FilmwebClient() as client:
-    print(client.persons.get_counters(1852763))
+    c = client.persons.get_counters(1852763)
+    print(f"Nagrody: {c.awards}, nominacje: {c.nominations}, projekty: {c.productions_count}")
 ```
 
 ## Zobacz też

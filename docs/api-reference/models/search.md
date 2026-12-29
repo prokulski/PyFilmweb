@@ -12,6 +12,7 @@ Modele odpowiedzi dla `client.search` oraz słownika `client.films.get_genres()`
 | [`CastMemberRef`](#castmemberref) | Skrócona referencja do aktora/twórcy w wynikach wyszukiwania. |
 | [`SearchHit`](#searchhit) | Pojedyncze trafienie wyszukiwarki. |
 | [`SearchResponse`](#searchresponse) | Pełna odpowiedź `/search`. |
+| [`SearchCategoryResponse`](#searchcategoryresponse) | Odpowiedź `/live/search`, `/films/search`, `/serials/search`, `/persons/search`. |
 | [`GenreName`](#genrename) | Nazwa gatunku filmowego. |
 | [`Genre`](#genre) | Pozycja słownika gatunków (`/genres`). |
 
@@ -57,6 +58,15 @@ Pełna odpowiedź `/search`.
 | Pole | Typ | Alias JSON | Domyślnie |
 |---|---|---|---|
 | `search_counts` | `list[SearchCount]` | `searchCounts` | `list()` |
+| `search_hits` | `list[SearchHit]` | `searchHits` | `list()` |
+
+## `SearchCategoryResponse`
+
+Odpowiedź `/live/search`, `/films/search`, `/serials/search`, `/persons/search`.
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `total` | `int` | auto (camelCase) | `0` |
 | `search_hits` | `list[SearchHit]` | `searchHits` | `list()` |
 
 ## `GenreName`

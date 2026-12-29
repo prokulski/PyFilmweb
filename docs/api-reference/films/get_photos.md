@@ -6,15 +6,15 @@ Kadry i zdjęcia z galerii filmu.
 
 ```python
 # sync
-client.films.get_photos(film_id: int) -> list[dict[str, Any]]
+client.films.get_photos(film_id: int) -> list[FilmPhoto]
 
 # async
-await client.films.get_photos(film_id: int) -> list[dict[str, Any]]
+await client.films.get_photos(film_id: int) -> list[FilmPhoto]
 ```
 
 **Endpoint:** `GET /film/{film_id}/photos`
 
-Zwraca surową listę zdjęć; ścieżkę `sourcePath` zamienisz na pełny URL CDN przez `get_photo_url`.
+Każdy `FilmPhoto` udostępnia gotowy URL CDN pod `photo_url` (`size=2`).
 
 ## Parametry
 
@@ -24,17 +24,29 @@ Zwraca surową listę zdjęć; ścieżkę `sourcePath` zamienisz na pełny URL C
 
 ## Zwracana wartość
 
-Typ: `list[dict[str, Any]]`
+Typ: `list[FilmPhoto]` — pełna dokumentacja modeli: [`FilmPhoto`](../models/film.md#filmphoto).
+
+### Pola `FilmPhoto`
+
+| Pole | Typ | Alias JSON | Domyślnie |
+|---|---|---|---|
+| `id` | `int` | auto (camelCase) | *wymagane* |
+| `source_path` | `str \| None` | `sourcePath` | `None` |
+| `file_extension` | `str \| None` | `fileExtension` | `None` |
+| `max_dimension_index` | `int \| None` | `maxDimensionIndex` | `None` |
+| `film` | `int \| None` | auto (camelCase) | `None` |
+| `episode_id` | `int \| None` | `episodeId` | `None` |
+
+**Właściwości i metody pochodne:**
+
+- `photo_url` — `str | None` (`@computed_field`) — pełny URL kadru (`size=2`).
 
 ## Przykład
 
 ```python
-from pyfilmweb import FilmwebClient, get_photo_url
-
 with FilmwebClient() as client:
-    photos = client.films.get_photos(1211)
-    if photos:
-        print(get_photo_url(photos[0].get("sourcePath"), size=2))
+    for photo in client.films.get_photos(1211)[:5]:
+        print(photo.id, photo.photo_url)
 ```
 
 ## Zobacz też

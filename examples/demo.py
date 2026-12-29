@@ -43,15 +43,7 @@ def main() -> None:
         if desc and desc.synopsis:
             print(f"\nOpis fabuły:\n{desc.synopsis}")
 
-        char_by_role: dict[int, str] = {}
-        for item in characters:
-            role_id = item["role"]
-            names = [
-                n["name"]
-                for rc in item.get("roleCharacters", [])
-                for n in rc.get("names", [])
-            ]
-            char_by_role[role_id] = " / ".join(names)
+        char_by_role = {c.role: " / ".join(c.character_names) for c in characters}
 
         print("\nObsada i postacie (pierwsze 5 osób):")
         for role in actors[:5]:
@@ -79,8 +71,8 @@ def main() -> None:
         print(f"Główny zawód: {p_prev.main_profession}")
         print(f"Liczba reżyserowanych projektów: {len(p_roles)}")
         print(f"Liczba nagród/nominacji: {len(p_awards)}")
-        if p_bio:
-            print(f"\nFragment biografii:\n{p_bio[0].get('description', '')[:300]}...")
+        if p_bio and p_bio[0].plain_description:
+            print(f"\nFragment biografii:\n{p_bio[0].plain_description[:300]}...")
 
         print("\n" + "=" * 70)
         print("4. STRONA GŁÓWNA / ODKRYWAJ")

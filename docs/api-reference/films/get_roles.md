@@ -14,7 +14,7 @@ await client.films.get_roles(film_id: int, profession: Profession | str = Profes
 
 **Endpoint:** `GET /film/{film_id}/roles/{profession}`
 
-Dla filmów aktorskich użyj `Profession.ACTORS`; dla animacji (np. Shrek `9509`) obsada głosowa znajduje się pod `Profession.VOICES`. Nazwy osób pobierzesz przez `client.persons.get_info(role.person)`.
+Dla filmów aktorskich użyj `Profession.ACTORS`; dla animacji (np. Shrek `9509`) obsada głosowa jest pod `Profession.VOICES`. Nazwy osób pobierzesz przez `client.persons.get_info(role.person)`.
 
 ## Parametry
 

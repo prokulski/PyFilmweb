@@ -2,7 +2,7 @@
 
 # `cinema.get_nearby_geoip`
 
-Najbliższe kina wykryte na podstawie adresu IP klienta.
+Najbliższe kina wg IP serwera wykonującego żądanie do Filmweb.
 
 ```python
 # sync
@@ -14,7 +14,9 @@ await client.cinema.get_nearby_geoip() -> list[NearbyCinema]
 
 **Endpoint:** `GET /geoip/cinema`
 
-Zwraca listę `NearbyCinema` z `id`, `city` (ID miasta do dalszych zapytań) oraz `distance`.
+Zwraca listę `NearbyCinema` z `id`, `city` oraz `distance`.
+
+> **Uwaga:** Filmweb zawsze bierze **IP serwera / maszyny wykonującej request** (ignoruje parametry `?ip=` oraz nagłówki `X-Forwarded-For`, `X-Real-IP`, `X-Client-IP`, `CF-Connecting-IP`). Jeśli chcesz wyszukać kina dla konkretnej lokalizacji, użyj [`cinema.get_nearby_lonlat`](get_nearby_lonlat.md).
 
 ## Zwracana wartość
 
@@ -40,4 +42,5 @@ with FilmwebClient() as client:
 
 ## Zobacz też
 
+- [`cinema.get_nearby_lonlat`](get_nearby_lonlat.md)
 - [`cinema.get_in_city`](get_in_city.md)
