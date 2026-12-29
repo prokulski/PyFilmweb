@@ -10,8 +10,12 @@ FilmWebAPI/
 ├── README.md                   # Wprowadzenie i szybki start
 ├── docs/                       # Dokumentacja techniczna
 │   ├── architecture.md
-│   ├── api-reference.md
-│   ├── models.md
+│   ├── api-reference/          # Indeks API w stylu pandas/scikit-learn (per domena, metoda i model)
+│   │   ├── index.md
+│   │   ├── client.md
+│   │   ├── helpers.md
+│   │   ├── models/
+│   │   └── {films,persons,cinema,vod,tv,search}/
 │   ├── packaging.md
 │   └── examples.md
 ├── src/pyfilmweb/

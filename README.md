@@ -219,8 +219,8 @@ Obie fasady (`FilmwebClient` i `AsyncFilmwebClient`) udostępniają te same serw
 
 ## Dokumentacja
 
-- [Referencja API (`docs/api-reference.md`)](docs/api-reference.md) — pełna lista klas, metod, parametrów, wyjątków, helperów CDN i mapowanie na endpointy Filmweb.
-- [Modele Pydantic (`docs/models.md`)](docs/models.md) — pola, aliasy JSON, wartości domyślne i właściwości pochodne wszystkich modeli.
+- [Referencja API (`docs/api-reference/`)](docs/api-reference/index.md) — zbiorczy indeks w stylu pandas / scikit-learn z osobnymi katalogami per domena (`films`, `persons`, `cinema`, `vod`, `tv`, `search`) oraz osobną stroną dla każdej metody i każdego modelu.
+- [Modele Pydantic (`docs/api-reference/models/`)](docs/api-reference/models/index.md) — indeks wszystkich 37 modeli z polami, aliasami JSON i właściwościami pochodnymi.
 - [Architektura (`docs/architecture.md`)](docs/architecture.md) — podział modułów, decyzje `dataclass` vs `pydantic`, transport HTTP i parser forum.
 - [Budowa i instalacja pakietu (`docs/packaging.md`)](docs/packaging.md) — budowanie `.whl`/`.tar.gz` (`uv build`) oraz dodanie pakietu do innego projektu (`uv add`, `pip install`, `editable`, Git).
 - [Przepisy i przykłady (`docs/examples.md`)](docs/examples.md) — praktyczne scenariusze (batch async z semaforem, mockowanie w testach, VOD, repertuar kin, TV, forum).
