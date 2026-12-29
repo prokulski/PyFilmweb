@@ -1,6 +1,6 @@
 """Publiczny eksport modeli Pydantic pakietu PyFilmWeb."""
 
-from .base import FilmwebModel, parse_date_int
+from .base import FilmwebModel, MarkupEntity, ParsedText, parse_date_int
 from .cinema import CinemaInfo, CinemaSummary, NearbyCinema, Seance
 from .film import (
     BoxOffice,
@@ -44,8 +44,10 @@ __all__ = [
     "ForumTopic",
     "Genre",
     "GenreName",
+    "MarkupEntity",
     "MostAnticipatedFilm",
     "NearbyCinema",
+    "ParsedText",
     "PersonInfo",
     "PersonPoster",
     "PersonPreview",

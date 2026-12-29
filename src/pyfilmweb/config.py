@@ -30,6 +30,7 @@ class Profession(StrEnum):
     DIRECTOR = "director"
     SCREENWRITER = "screenwriter"
     ACTORS = "actors"
+    VOICES = "voices"
     CINEMATOGRAPHER = "cinematographer"
     MUSIC = "music"
     PRODUCER = "producer"

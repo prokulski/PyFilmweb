@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 
@@ -28,3 +28,18 @@ class FilmwebModel(BaseModel):
         extra="ignore",
         frozen=True,
     )
+
+
+class MarkupEntity(FilmwebModel):
+    """Encja referencyjna wyodrębniona ze znacznika Filmweb, np. [person=361479]Oskar[/person]."""
+
+    kind: str
+    id: int
+    label: str
+
+
+class ParsedText(FilmwebModel):
+    """Tekst oczyszczony ze znaczników Filmweb wraz z listą znalezionych referencji."""
+
+    text: str = ""
+    entities: list[MarkupEntity] = Field(default_factory=list)

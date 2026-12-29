@@ -18,12 +18,15 @@ from pyfilmweb import (
     FilmwebNotFoundError,
     FilmwebRateLimitError,
     FilmwebResponseError,
+    MarkupEntity,
     Profession,
     get_person_photo_url,
     get_poster_url,
     get_video_stream_url,
+    parse_markup,
+    strip_markup,
 )
-from pyfilmweb.models import PersonPreviewInfo, ReleaseDate, VodPayment
+from pyfilmweb.models import FilmDescription, PersonPreviewInfo, ReleaseDate, VodPayment
 from pyfilmweb.parsers import build_forum_path, parse_forum_topics
 
 
@@ -233,3 +236,26 @@ async def test_async_client_services() -> None:
         assert search.search_hits[0].display_title == "Shrek"
         offers = await client.vod.get_film_offers(9509)
         assert offers[0].payments[0].price_pln == 9.9
+
+
+def test_markup_parser_and_film_description_helpers() -> None:
+    raw = (
+        "[person=361479]Oskar Schindler[/person] oparty na filmie "
+        "[film=662784]Performer[/film] oraz [person=361479]Oskara\nSchindlera[/person]."
+    )
+    parsed = parse_markup(raw)
+    assert parsed.text == "Oskar Schindler oparty na filmie Performer oraz Oskara\nSchindlera."
+    assert parsed.entities == [
+        MarkupEntity(kind="person", id=361479, label="Oskar Schindler"),
+        MarkupEntity(kind="film", id=662784, label="Performer"),
+        MarkupEntity(kind="person", id=361479, label="Oskara\nSchindlera"),
+    ]
+    assert strip_markup(raw) == parsed.text
+    assert parse_markup(None).text == ""
+    assert parse_markup(None).entities == []
+
+    desc = FilmDescription(id=1211, synopsis=raw)
+    assert desc.plain_synopsis == parsed.text
+    assert desc.synopsis_entities == parsed.entities
+    assert FilmDescription(id=1, synopsis=None).plain_synopsis is None
+    assert Profession.VOICES.value == "voices"

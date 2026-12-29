@@ -25,31 +25,140 @@ uv sync
 
 ## Szybki start
 
-### Klient synchroniczny
+Poniżej krótkie fragmenty pokazujące główne obszary biblioteki (`film_id = 1211`, *Lista Schindlera*).
+
+### 1. Podstawowe info, rok, kraj produkcji, gatunki i plakat
 
 ```python
 from pyfilmweb import FilmwebClient
 
 with FilmwebClient() as client:
-    info = client.films.get_info(9509)  # Shrek
-    rating = client.films.get_rating(9509)
-    critics = client.films.get_critics_rating(9509)
+    info = client.films.get_info(1211)
+    preview = client.films.get_preview(1211)
+    countries = [c["code"] for c in preview.get("countries", [])]
+    genres = [g["name"]["text"] for g in preview.get("genres", [])]
 
-    print(f"{info.title} ({info.year})")
+    print(f"{info.title} ({info.year}) — oryg. {info.original_title}")
+    print(f"Kraj: {', '.join(countries)} | Gatunki: {', '.join(genres)}")
+    print(f"Czas trwania: {preview.get('duration')} min")
     print(f"Plakat: {info.poster_url}")
-    print(f"Społeczność: {rating.rate}/10 ({rating.count} głosów)")
-    print(f"Krytycy: {critics.rate}/10 ({critics.count} ocen)")
 ```
 
-Dla filmu bez ocen krytyków (np. `10117433`):
+### 2. Opis fabuły i znaczniki referencyjne (`[person=...]`, `[film=...]`)
 
 ```python
+from pyfilmweb import FilmwebClient
+
 with FilmwebClient() as client:
-    critics = client.films.get_critics_rating(10117433)
-    # CriticsRating(count=0, rate=None)
+    desc = client.films.get_description(1211)
+    if desc:
+        print(desc.plain_synopsis)
+        print("Referencje w opisie:", desc.synopsis_entities)
+        # np. [MarkupEntity(kind='person', id=361479, label='Oskar Schindler'), ...]
 ```
 
-### Klient asynchroniczny
+### 3. Twórcy (reżyser, scenariusz, operator) i obsada
+
+```python
+from pyfilmweb import FilmwebClient, Profession
+
+with FilmwebClient() as client:
+    for label, prof in [
+        ("Reżyseria", Profession.DIRECTOR),
+        ("Scenariusz", Profession.SCREENWRITER),
+        ("Zdjęcia", Profession.CINEMATOGRAPHER),
+    ]:
+        names = [client.persons.get_info(r.person).name for r in client.films.get_roles(1211, prof)]
+        print(f"{label}: {', '.join(n for n in names if n)}")
+
+    actors = client.films.get_roles(1211, Profession.ACTORS)
+    # Uwaga: dla filmów animowanych (np. Shrek, ID 9509) użyj Profession.VOICES
+    characters = client.films.get_actor_characters(1211)
+    char_by_role = {
+        c["role"]: " / ".join(
+            n["name"] for rc in c.get("roleCharacters", []) for n in rc.get("names", [])
+        )
+        for c in characters
+    }
+    for role in actors[:5]:
+        person = client.persons.get_info(role.person)
+        print(f" - {person.name} jako {char_by_role.get(role.id, '-')}")
+```
+
+### 4. Daty premier i oceny (społeczność + krytycy)
+
+```python
+from pyfilmweb import FilmwebClient
+
+with FilmwebClient() as client:
+    dates = client.films.get_dates(1211)
+    if dates.world_release_date:
+        print("Premiera światowa:", dates.world_release_date.as_date, dates.world_release_date.country)
+
+    rating = client.films.get_rating(1211)
+    critics = client.films.get_critics_rating(1211)
+    print(f"Społeczność: {rating.rate:.2f}/10 ({rating.count} głosów)")
+    print(f"Krytycy: {critics.rate:.2f}/10 ({critics.count} ocen)")
+    # Dla filmu bez ocen krytyków (np. 10117433) zwróci: CriticsRating(count=0, rate=None)
+```
+
+### 5. Forum filmu
+
+```python
+from pyfilmweb import FilmwebClient
+
+with FilmwebClient() as client:
+    for topic in client.films.get_forum_topics(1211)[:3]:
+        print(f"[{topic.topic_id}] {topic.title}\n  {topic.url}")
+```
+
+### 6. Osoba (`client.persons`) i czyszczenie znaczników w biografii
+
+```python
+from pyfilmweb import FilmwebClient, Profession, parse_markup
+
+with FilmwebClient() as client:
+    p_info = client.persons.get_info(1852763)      # Łukasz Ronduda
+    p_prev = client.persons.get_preview(1852763)
+    birth = p_prev.info.birth_date if p_prev.info else None
+    print(f"{p_info.name}, ur. {birth}, foto: {p_info.photo_url}")
+
+    bios = client.persons.get_biographies(1852763)
+    if bios:
+        parsed = parse_markup(bios[0].get("description"))
+        print(parsed.text[:200], "...")
+        print("Linkowane encje:", parsed.entities[:3])
+
+    role_ratings = client.persons.get_role_ratings(1852763, Profession.DIRECTOR)
+    print("Ocenione filmy reżysera:", len(role_ratings))
+```
+
+### 7. Wyszukiwarka, kina, VOD i program TV
+
+```python
+from datetime import date
+from pyfilmweb import FilmwebClient
+
+with FilmwebClient() as client:
+    # Wyszukiwarka
+    hits = client.search.all("shrek").search_hits[:3]
+    print([(h.type, h.id, h.display_title) for h in hits])
+
+    # Repertuar kina (np. Kinoteka = 55)
+    seances = client.cinema.get_seances(55, on_date=date.today())
+    print("Seansów dziś w Kinotece:", len(seances))
+
+    # Gdzie obejrzeć w VOD
+    offers = client.vod.get_film_offers(9509)
+    print("Ofert VOD dla Shreka:", len(offers))
+
+    # Program TV (np. pierwszy kanał z listy)
+    channels = client.tv.get_channels()
+    guide = client.tv.get_guide(channels[0].id, on_date=date.today())
+    print(f"Pozycji w {channels[0].name}: {len(guide)}")
+```
+
+### 8. Klient asynchroniczny
 
 ```python
 import asyncio

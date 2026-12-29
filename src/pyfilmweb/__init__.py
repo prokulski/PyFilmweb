@@ -23,8 +23,10 @@ from .models import (
     FilmRole,
     ForumTopic,
     Genre,
+    MarkupEntity,
     MostAnticipatedFilm,
     NearbyCinema,
+    ParsedText,
     PersonInfo,
     PersonPreview,
     PersonRoleRating,
@@ -40,6 +42,7 @@ from .models import (
     VodProvider,
     VodTopItem,
 )
+from .parsers import parse_markup, strip_markup
 
 __all__ = [
     "BASE_API_URL",
@@ -65,8 +68,10 @@ __all__ = [
     "FilmwebResponseError",
     "ForumTopic",
     "Genre",
+    "MarkupEntity",
     "MostAnticipatedFilm",
     "NearbyCinema",
+    "ParsedText",
     "PersonInfo",
     "PersonPreview",
     "PersonRoleRating",
@@ -87,4 +92,6 @@ __all__ = [
     "get_photo_url",
     "get_poster_url",
     "get_video_stream_url",
+    "parse_markup",
+    "strip_markup",
 ]

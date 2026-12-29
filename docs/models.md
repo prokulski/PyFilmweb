@@ -37,10 +37,18 @@ Konsekwencje praktyczne:
 
 ### `FilmDescription`
 
-| Pole | Typ | Domyślnie |
+| Pole / właściwość | Typ | Domyślnie |
 |---|---|---|
 | `id` | `int \| None` | `None` |
-| `synopsis` | `str \| None` | `None` |
+| `synopsis` | `str \| None` | `None` (surowy tekst ze znacznikami Filmweb) |
+| `plain_synopsis` (`@property`) | `str \| None` | Tekst oczyszczony ze znaczników `[typ=id]...[/typ]` |
+| `synopsis_entities` (`@property`) | `list[MarkupEntity]` | Lista referencji znalezionych w `synopsis` |
+| `parse_synopsis()` | `ParsedText` | Zwraca jednocześnie `text` i `entities` |
+
+### `MarkupEntity` i `ParsedText` (`pyfilmweb.models.base`)
+
+- `MarkupEntity`: `kind: str` (np. `"person"`, `"film"`), `id: int`, `label: str`.
+- `ParsedText`: `text: str = ""`, `entities: list[MarkupEntity] = []`.
 
 ### `CriticsRating`
 

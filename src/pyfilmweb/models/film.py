@@ -5,7 +5,7 @@ from datetime import date
 from pydantic import Field, computed_field
 
 from ..cdn import get_poster_url
-from .base import FilmwebModel, parse_date_int
+from .base import FilmwebModel, MarkupEntity, ParsedText, parse_date_int
 
 
 class FilmInfo(FilmwebModel):
@@ -30,6 +30,24 @@ class FilmDescription(FilmwebModel):
 
     id: int | None = None
     synopsis: str | None = None
+
+    def parse_synopsis(self) -> ParsedText:
+        """Zwraca opis bez znaczników Filmweb oraz listę referencji (np. person/film)."""
+        from ..parsers.markup import parse_markup
+
+        return parse_markup(self.synopsis)
+
+    @property
+    def plain_synopsis(self) -> str | None:
+        """Opis fabuły oczyszczony ze znaczników Filmweb."""
+        if self.synopsis is None:
+            return None
+        return self.parse_synopsis().text
+
+    @property
+    def synopsis_entities(self) -> list[MarkupEntity]:
+        """Lista encji (typ, id, etykieta) występujących w opisie fabuły."""
+        return self.parse_synopsis().entities
 
 
 class FilmRating(FilmwebModel):
