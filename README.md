@@ -25,6 +25,21 @@ uv sync
 
 ## Szybki start
 
+### Instalacja bezpośrednio z GitHuba
+
+```bash
+# uv — najnowsza wersja z gałęzi main:
+uv add "PyFilmWeb @ git+https://github.com/prokulski/PyFilmweb.git@main"
+
+# uv — przypięty tag wersji:
+uv add "PyFilmWeb @ git+https://github.com/prokulski/PyFilmweb.git@v0.2.0"
+
+# pip:
+pip install "PyFilmWeb @ git+https://github.com/prokulski/PyFilmweb.git@main"
+```
+
+Więcej wariantów (lokalny plik `.whl`, tryb `editable`, SSH) znajdziesz w [docs/packaging.md](docs/packaging.md).
+
 Poniżej krótkie fragmenty pokazujące główne obszary biblioteki (`film_id = 1211`, *Lista Schindlera*).
 
 ### 1. Podstawowe info, rok, kraj produkcji, gatunki i plakat
